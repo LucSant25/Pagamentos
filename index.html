@@ -1,1553 +1,652 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>App do Técnico — Protótipo Interativo v3</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Controle de Atividades & Despesas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      background: #E7ECE8;
-      color: #14201B;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 16px;
+    html, body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f4f5f0;
+      color: #1c2420;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    /* Barra discreta de controle do protótipo (fora da moldura mobile) */
-    .proto-bar {
-      width: 100%;
-      max-width: 390px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: #33433B;
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    .proto-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-      background: #fff;
-      border: 1px solid #D3DBD4;
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-    .proto-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #0F6B4F;
-    }
-    .proto-reset {
-      background: #fff;
-      border: 1px solid #C9D1C8;
-      color: #33433B;
-      font: 600 11.5px 'Inter', system-ui, sans-serif;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background .15s;
-    }
-    .proto-reset:hover { background: #F5F6F3; }
-
-    /* Moldura exata do App Mobile (390x844) */
-    .app {
-      width: 390px;
-      max-width: 100%;
-      height: 844px;
-      max-height: calc(100vh - 68px);
-      background: #F5F6F3;
-      color: #14201B;
-      font-family: 'Inter', system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      border-radius: 32px;
-      box-shadow: 0 20px 50px rgba(20, 32, 27, 0.16), 0 0 0 1px rgba(20, 32, 27, 0.08);
-      position: relative;
-    }
-
-    .screen-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding-bottom: 24px;
-      scrollbar-width: thin;
-      scrollbar-color: #C9D1C8 transparent;
-    }
-    .screen-scroll::-webkit-scrollbar { width: 4px; }
-    .screen-scroll::-webkit-scrollbar-thumb { background: #C9D1C8; border-radius: 4px; }
-
-    .top { padding: 18px 20px 8px; }
-    .h1 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 0; line-height: 1.2; }
-    .sub { font-size: 14px; color: #4A5A52; margin: 4px 0 0; }
-
-    .card {
-      background: #fff;
-      border: 1px solid #E1E5DF;
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .card-link {
-      text-decoration: none;
-      color: inherit;
-      padding: 14px 16px;
-      cursor: pointer;
-      transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      text-align: left;
-      font-family: inherit;
-    }
-    .card-link:hover {
-      border-color: #9FB0A5;
-      box-shadow: 0 3px 10px rgba(20, 32, 27, 0.05);
-    }
-    .card-link:active { transform: scale(0.99); }
-
-    .pill {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      display: inline-block;
-    }
-    .ok { background: #DCF2E6; color: #0B4F39; }
-    .wait { background: #FDEBC8; color: #7A3E00; }
-    .err { background: #FDE2E1; color: #8A1C1C; }
-    .rev { background: #E2ECFA; color: #194582; }
-
-    .btn {
-      height: 52px;
-      border-radius: 12px;
-      border: 0;
-      font: 600 16px 'Inter', system-ui, sans-serif;
-      width: 100%;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: opacity .15s, transform .1s, background .15s;
-    }
-    .btn:active { transform: scale(0.99); }
-    .btn:disabled { opacity: .45; cursor: not-allowed; }
-    .pri { background: #0F6B4F; color: #fff; }
-    .pri:hover:not(:disabled) { background: #0C5941; }
-    .sec { background: #fff; color: #14201B; border: 1.5px solid #C9D1C8; }
-    .sec:hover:not(:disabled) { background: #F8FAF8; }
-
-    .tabs {
-      height: 68px;
-      background: #fff;
-      border-top: 1px solid #E1E5DF;
-      display: flex;
-      flex-shrink: 0;
-    }
-    .tab {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 11px;
-      color: #4A5A52;
-      text-decoration: none;
-      font-weight: 500;
-      background: none;
-      border: 0;
-      cursor: pointer;
-      font-family: inherit;
-      padding: 0 2px;
-    }
-    .tab span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-    .tab.on { color: #0F6B4F; font-weight: 700; }
-
-    .lbl { font-size: 13px; font-weight: 600; color: #33433B; margin-bottom: 6px; display: block; }
-    .inp {
-      width: 100%;
-      height: 50px;
-      border: 1.5px solid #C9D1C8;
-      border-radius: 12px;
-      padding: 0 14px;
-      font: 16px 'Inter', system-ui, sans-serif;
-      background: #fff;
-      color: #14201B;
-      outline: none;
-      transition: border-color .15s;
-    }
-    .inp:focus { border-color: #0F6B4F; }
-    textarea.inp { height: 78px; padding: 12px 14px; resize: none; }
-
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .mut { color: #4A5A52; font-size: 13px; }
-    .kv {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-      border-top: 1px solid #EDF0EA;
-      font-size: 14px;
-    }
-    .kv span:first-child { color: #4A5A52; }
-    .kv span:last-child { font-weight: 600; text-align: right; }
-
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      height: 38px;
-      padding: 0 8px 0 2px;
-      margin-left: -6px;
-      background: none;
-      border: 0;
-      color: #14201B;
-      font: 600 14px 'Inter', system-ui, sans-serif;
-      cursor: pointer;
-      border-radius: 8px;
-    }
-    .back-btn:hover { background: rgba(20, 32, 27, 0.05); }
-
-    .chip-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip {
-      height: 40px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 1.5px solid #C9D1C8;
-      background: #fff;
-      color: #14201B;
-      font: 600 13.5px 'Inter', system-ui, sans-serif;
-      cursor: pointer;
-      transition: all .15s;
-    }
-    .chip.active {
-      border-color: #0F6B4F;
-      background: #0F6B4F;
-      color: #fff;
-    }
-
-    /* Seletor segmentado (Sim / Não) */
-    .seg-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .seg-btn {
-      height: 46px;
-      border-radius: 12px;
-      border: 1.5px solid #C9D1C8;
-      background: #fff;
-      color: #14201B;
-      font: 600 14px 'Inter', system-ui, sans-serif;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all .15s;
-    }
-    .seg-btn.active {
-      border-color: #0F6B4F;
-      background: #DCF2E6;
-      color: #0B4F39;
-    }
-
-    .warn-box {
-      background: #FFF7E6;
-      border: 1px solid #F2D9A6;
-      border-radius: 14px;
-      padding: 13px 15px;
-      font-size: 13px;
-      color: #5C3A00;
-      line-height: 1.4;
-    }
-    .err-box {
-      background: #FFF5F5;
-      border: 1px solid #F3C6C5;
-      border-radius: 14px;
-      padding: 13px 15px;
-      font-size: 13px;
-      color: #7A1A1A;
-      line-height: 1.4;
-    }
-
-    /* Toast de feedback dentro do app */
-    .toast {
-      position: absolute;
-      bottom: 82px;
-      left: 16px;
-      right: 16px;
-      background: #14201B;
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 500;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      z-index: 50;
-      animation: slideUp .2s ease;
-    }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Bottom Sheet Modal */
-    .sheet-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(20, 32, 27, 0.48);
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      animation: fadeIn .15s ease;
-    }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .sheet {
-      background: #F5F6F3;
-      border-radius: 22px 22px 0 0;
-      padding: 18px 20px 24px;
-      max-height: 86%;
-      overflow-y: auto;
-      box-shadow: 0 -10px 30px rgba(0,0,0,0.18);
-    }
-    .sheet-handle {
-      width: 38px;
-      height: 4px;
-      border-radius: 99px;
-      background: #C9D1C8;
-      margin: 0 auto 14px;
-    }
-
-    .filter-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
+    .no-scrollbar {
+      -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    .filter-pills::-webkit-scrollbar { display: none; }
-    .fpill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid #D3DBD4;
-      background: #fff;
-      color: #4A5A52;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .fpill.on {
-      background: #14201B;
-      color: #fff;
-      border-color: #14201B;
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen pb-28">
 
-  <div class="proto-bar">
-    <div class="proto-badge"><span class="proto-dot"></span> Protótipo Interativo · Estado Salvo</div>
-    <button type="button" class="proto-reset" onclick="resetDemoState()">Restaurar dados iniciais</button>
+  <!-- TOPO FIXO ÚNICO (SEM DUPLA ROLAGEM) -->
+  <header class="sticky top-0 z-30 bg-[#f4f5f0]/95 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-md mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="px-3 py-1.5 rounded-full bg-white border border-stone-200/90 shadow-2xs flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+        <span class="text-[11px] font-semibold text-stone-700 leading-tight truncate">Protótipo Interativo · Estado Salvo</span>
+      </div>
+
+      <button
+        type="button"
+        onclick="resetInitialData()"
+        class="px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 active:scale-95 transition border border-stone-200/90 shadow-2xs text-[11px] font-semibold text-stone-700 shrink-0 whitespace-nowrap"
+      >
+        Restaurar dados iniciais
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL (ROLAGEM ÚNICA DA PÁGINA) -->
+  <main class="max-w-md mx-auto px-4 pt-3 space-y-4">
+
+    <!-- ABA 1: ATIVIDADES -->
+    <section id="view-atividades" class="view-section space-y-4">
+      <div class="bg-[#fafaf7] rounded-3xl p-4 border border-stone-200/80 shadow-xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-stone-600">Olá, Benedito</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-100/80 text-amber-800 text-[11px] font-bold">Validar até 08/12</span>
+        </div>
+
+        <h1 class="text-2xl font-extrabold tracking-tight text-stone-900">Atividades do ciclo</h1>
+
+        <!-- Card Verde Principal -->
+        <div class="rounded-2xl bg-[#165b3c] text-white p-4 space-y-2.5 shadow-sm">
+          <p class="text-xs text-emerald-100 font-medium">Previsto para o pagamento de 15/12</p>
+          <div id="total-previsto" class="text-3xl font-extrabold tracking-tight">R$ 2.962,00</div>
+          <p id="resumo-composicao" class="text-[11px] text-emerald-100/90 leading-relaxed">
+            R$ 2.700,00 ativ. + R$ 120,00 alim. + R$ 80,00 HE + R$ 62,00 desp.
+          </p>
+          <div class="w-full h-2 rounded-full bg-emerald-950/40 overflow-hidden pt-0">
+            <div id="progress-bar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 50%"></div>
+          </div>
+          <p id="progress-label" class="text-xs font-medium text-emerald-100">3 de 6 atividades confirmadas</p>
+        </div>
+
+        <!-- Filtro de Lojas do Período -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-stone-900">Lojas do período</h2>
+            <span id="total-atividades-label" class="text-xs font-semibold text-stone-500">6 atividades</span>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" data-filter="todas" onclick="setFilter('todas')" class="filter-chip px-3.5 py-1.5 rounded-full bg-stone-900 text-white text-xs font-bold shrink-0 whitespace-nowrap">
+              Todas (6)
+            </button>
+            <button type="button" data-filter="validar" onclick="setFilter('validar')" class="filter-chip px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-semibold shrink-0 whitespace-nowrap">
+              A validar (1)
+            </button>
+            <button type="button" data-filter="confirmadas" onclick="setFilter('confirmadas')" class="filter-chip px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-semibold shrink-0 whitespace-nowrap">
+              Confirmadas (3)
+            </button>
+            <button type="button" data-filter="revisao" onclick="setFilter('revisao')" class="filter-chip px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-semibold shrink-0 whitespace-nowrap">
+              Em revisão (2)
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de Atividades -->
+        <div id="activities-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: LANÇAR ATIVIDADE -->
+    <section id="view-lancar" class="view-section hidden">
+      <div class="bg-[#fafaf7] rounded-3xl p-4 sm:p-5 border border-stone-200/80 shadow-xs space-y-4">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-stone-900">Lançar atividade</h1>
+          <p class="text-xs text-stone-500 mt-1">Use quando uma atividade sua não apareceu na lista.</p>
+        </div>
+
+        <form id="activity-form" onsubmit="handleSaveActivity(event)" class="space-y-4">
+          <!-- Loja -->
+          <div>
+            <label for="input-loja" class="block text-xs font-bold text-stone-800 mb-1.5">Loja</label>
+            <input
+              id="input-loja"
+              type="text"
+              required
+              placeholder="Nome da loja"
+              class="w-full h-12 px-3.5 rounded-2xl border border-stone-200 bg-white text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#165b3c]"
+            />
+          </div>
+
+          <!-- Tipo de Atividade -->
+          <div>
+            <label for="input-tipo" class="block text-xs font-bold text-stone-800 mb-1.5">Tipo de atividade</label>
+            <select
+              id="input-tipo"
+              class="w-full h-12 px-3.5 rounded-2xl border border-stone-200 bg-white text-sm font-medium text-stone-800 focus:outline-none focus:border-[#165b3c]"
+            >
+              <option value="Inauguração">Inauguração</option>
+              <option value="Telecom">Telecom</option>
+              <option value="Cabeamento">Cabeamento</option>
+              <option value="Manutenção">Manutenção</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+
+          <!-- Data e Valor Combinado (Alinhados e sem sobreposição) -->
+          <div class="grid grid-cols-2 gap-3 items-end">
+            <div class="min-w-0">
+              <label for="input-data" class="block text-xs font-bold text-stone-800 mb-1.5">Data</label>
+              <input
+                id="input-data"
+                type="date"
+                required
+                value="2026-12-03"
+                class="w-full min-w-0 h-12 px-3 rounded-2xl border border-stone-200 bg-white text-sm font-medium text-stone-800 focus:outline-none focus:border-[#165b3c]"
+              />
+            </div>
+
+            <div class="min-w-0">
+              <label for="input-valor" class="block text-xs font-bold text-stone-800 mb-1.5 truncate">Valor combinado</label>
+              <div class="flex items-center w-full min-w-0 h-12 px-3 rounded-2xl border border-stone-200 bg-white gap-1.5 focus-within:border-[#165b3c]">
+                <span class="text-sm font-semibold text-stone-400 shrink-0">R$</span>
+                <input
+                  id="input-valor"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  inputmode="decimal"
+                  required
+                  placeholder="0,00"
+                  class="w-full min-w-0 bg-transparent text-sm font-semibold text-stone-800 placeholder:text-stone-400 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Hora Extra -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-stone-800">Houve hora extra?</span>
+              <span id="he-status-text" class="text-xs font-medium text-stone-500">Sem hora extra</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="btn-he-nao"
+                onclick="toggleHE(false)"
+                class="h-12 px-3 rounded-2xl border-2 border-[#165b3c] bg-emerald-50/70 text-[#165b3c] text-xs font-bold transition"
+              >
+                Não houve
+              </button>
+              <button
+                type="button"
+                id="btn-he-sim"
+                onclick="toggleHE(true)"
+                class="h-12 px-3 rounded-2xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold transition"
+              >
+                Sim, houve HE
+              </button>
+            </div>
+            <div id="he-extra-fields" class="hidden pt-1">
+              <div class="flex items-center w-full min-w-0 h-11 px-3 rounded-xl border border-stone-200 bg-white gap-1.5">
+                <span class="text-xs font-semibold text-stone-400 shrink-0">Valor HE R$</span>
+                <input
+                  id="input-he-valor"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  inputmode="decimal"
+                  placeholder="0,00"
+                  oninput="updateHEText()"
+                  class="w-full min-w-0 bg-transparent text-sm font-semibold text-stone-800 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Alimentação -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-stone-800">Alimentação (almoço/janta)</span>
+              <span id="alim-status-text" class="text-xs font-medium text-stone-500">Sem adicional</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="btn-alim-nao"
+                onclick="toggleAlim(false)"
+                class="h-12 px-3 rounded-2xl border-2 border-[#165b3c] bg-emerald-50/70 text-[#165b3c] text-xs font-bold transition"
+              >
+                Não teve
+              </button>
+              <button
+                type="button"
+                id="btn-alim-sim"
+                onclick="toggleAlim(true)"
+                class="h-12 px-3 rounded-2xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold transition"
+              >
+                Teve · R$ 40,00
+              </button>
+            </div>
+          </div>
+
+          <!-- Observação -->
+          <div>
+            <label for="input-obs" class="block text-xs font-bold text-stone-800 mb-1.5">Observação</label>
+            <textarea
+              id="input-obs"
+              rows="3"
+              placeholder="Quem acionou, com quem foi, detalhes úteis"
+              class="w-full p-3.5 rounded-2xl border border-stone-200 bg-white text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#165b3c] resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Aviso -->
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
+            Atividades lançadas por você passam pela validação da coordenação antes de entrar no fechamento.
+          </div>
+
+          <button
+            type="submit"
+            class="w-full h-12 rounded-2xl bg-[#165b3c] hover:bg-[#124b31] active:scale-[0.99] transition text-white text-sm font-bold shadow-sm"
+          >
+            Salvar atividade
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ABA 3: DESPESAS -->
+    <section id="view-despesas" class="view-section hidden space-y-4">
+      <div class="bg-[#fafaf7] rounded-3xl p-4 sm:p-5 border border-stone-200/80 shadow-xs space-y-4">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-stone-900">Despesas de campo</h1>
+          <p class="text-xs text-stone-500 mt-1">KM, pedágio, estacionamento, condução/Uber e material.</p>
+        </div>
+
+        <form id="expense-form" onsubmit="handleSaveExpense(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3 items-end">
+            <div class="min-w-0">
+              <label for="exp-tipo" class="block text-xs font-bold text-stone-800 mb-1.5">Tipo</label>
+              <select id="exp-tipo" class="w-full min-w-0 h-11 px-3 rounded-2xl border border-stone-200 bg-white text-xs font-semibold text-stone-800 focus:outline-none focus:border-[#165b3c]">
+                <option value="KM">KM</option>
+                <option value="Pedágio">Pedágio</option>
+                <option value="Estacionamento">Estacionamento</option>
+                <option value="Condução / Uber">Condução / Uber</option>
+                <option value="Material">Material</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label for="exp-valor" class="block text-xs font-bold text-stone-800 mb-1.5">Valor</label>
+              <div class="flex items-center w-full min-w-0 h-11 px-3 rounded-2xl border border-stone-200 bg-white gap-1">
+                <span class="text-xs font-semibold text-stone-400 shrink-0">R$</span>
+                <input id="exp-valor" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="0,00" class="w-full min-w-0 bg-transparent text-sm font-semibold text-stone-800 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <input id="exp-loja" type="text" required placeholder="Loja relacionada (ex: Shopping Anália Franco)" class="w-full h-11 px-3.5 rounded-2xl border border-stone-200 bg-white text-sm text-stone-800 focus:outline-none focus:border-[#165b3c]" />
+          </div>
+
+          <button type="submit" class="w-full h-11 rounded-2xl bg-stone-900 text-white text-xs font-bold active:scale-[0.99] transition">
+            Adicionar despesa
+          </button>
+        </form>
+
+        <div id="expenses-list" class="space-y-2 pt-2 border-t border-stone-200/70"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: PAGAMENTO -->
+    <section id="view-pagamento" class="view-section hidden space-y-4">
+      <div class="bg-[#fafaf7] rounded-3xl p-4 sm:p-5 border border-stone-200/80 shadow-xs space-y-4">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-stone-900">Fechamento & Pagamento</h1>
+          <p class="text-xs text-stone-500 mt-1">Previsão consolidada para 15/12/2026</p>
+        </div>
+
+        <div class="rounded-2xl bg-white p-4 border border-stone-200/80 space-y-2.5 text-sm">
+          <div class="flex justify-between">
+            <span class="text-stone-500">Atividades confirmadas/previstas</span>
+            <span id="pay-atividades" class="font-bold text-stone-900">R$ 2.700,00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-500">Alimentação (R$ 40,00/dia)</span>
+            <span id="pay-alim" class="font-bold text-stone-900">R$ 120,00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-500">Hora extra (HE)</span>
+            <span id="pay-he" class="font-bold text-stone-900">R$ 80,00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-500">Despesas reembolsáveis</span>
+            <span id="pay-desp" class="font-bold text-stone-900">R$ 62,00</span>
+          </div>
+          <div class="pt-2.5 border-t border-stone-200 flex justify-between items-baseline">
+            <span class="font-bold text-stone-900">Total líquido previsto</span>
+            <span id="pay-total" class="text-xl font-extrabold text-[#165b3c]">R$ 2.962,00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- NAVEGAÇÃO INFERIOR FIXA -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200/90">
+    <div class="max-w-md mx-auto h-16 px-2 grid grid-cols-4 items-center">
+      <button type="button" data-nav="atividades" onclick="switchTab('atividades')" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 text-[#165b3c]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span class="text-[11px] font-bold">Atividades</span>
+      </button>
+
+      <button type="button" data-nav="lancar" onclick="switchTab('lancar')" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 text-stone-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span class="text-[11px] font-semibold">Lançar</span>
+      </button>
+
+      <button type="button" data-nav="despesas" onclick="switchTab('despesas')" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 text-stone-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"></path>
+          <line x1="8" y1="10" x2="16" y2="10"></line>
+          <line x1="8" y1="14" x2="13" y2="14"></line>
+        </svg>
+        <span class="text-[11px] font-semibold">Despesas</span>
+      </button>
+
+      <button type="button" data-nav="pagamento" onclick="switchTab('pagamento')" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 text-stone-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <path d="M16 12h2"></path>
+        </svg>
+        <span class="text-[11px] font-semibold">Pagamento</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-semibold shadow-lg whitespace-nowrap">
+    Salvo com sucesso!
   </div>
 
-  <div class="app" id="app"></div>
-
-  <!-- Input oculto para upload de comprovante -->
-  <input type="file" id="file-picker" accept="image/*,application/pdf" style="display:none" />
-
   <script>
-    const STORAGE_KEY = 'app_tecnico_cadis_state_v3';
-    const MEAL_FIXED_VALUE = 40.00;
-    const KM_RATE = 1.00;
-
-    // Lista completa de atividades operacionais + opção "Outros" para digitação livre
-    const ACTIVITY_TYPES = [
-      'Inauguração',
-      'Cabeamento',
-      'Troca de Quiosque',
-      'Field',
-      'Implantação RBO',
-      'Substituição de Servidores',
-      'Implantação Best Burger',
-      'Implantação BDAP',
-      'Rollout MC Café',
-      'Implantação de KVS',
-      'Implantação de POS',
-      'Implantação de relógio de ponto',
-      'Implantação/Configuração de Tablet',
-      'Inversão/Remanejamento de equipamentos',
-      'Survey',
-      'Troca de CNPJ',
-      'Retirada de SAT',
-      'Telecom',
-      'Encerramento de Quiosque',
-      'Ativação PLS',
-      'Vision',
-      'Implantação ORD',
-      'Realocação de POS',
-      'Implantação de NGK',
-      'Stage',
-      'Manutenção Preventiva',
-      'Implantação de equipamentos',
-      'Atividades Adicionais',
-      'Stage BDAP',
-      'Stage RBO',
-      'Stage BestBurguer',
-      'Mensageria Cadis',
-      'Troca de Mensageria',
-      'Refranchising',
-      'Readequação de Rack',
-      'Implantação PLS',
-      'Remanejamento da antena do drive',
-      'Implantação de JaxBus',
-      'Padronização Windows',
-      'BDAP Nível 3',
-      'Outros'
-    ];
-
-    // Opções de despesas padronizadas conforme planilha operacional
-    const EXPENSE_TYPES = [
-      { id: 'KM', label: 'KM', requiresReceipt: false, hint: 'Informe a quilometragem rodada (R$ 1,00/km) ou o valor total.' },
-      { id: 'Pedágio', label: 'Pedágio', requiresReceipt: true, hint: 'Anexe o recibo ou extrato da passagem.' },
-      { id: 'Estacionamento', label: 'Estacionamento', requiresReceipt: true, hint: 'Obrigatório anexar foto ou PDF do ticket/recibo.' },
-      { id: 'Condução/Uber', label: 'Condução/Uber', requiresReceipt: true, hint: 'Anexe o comprovante da corrida ou transporte.' },
-      { id: 'Material', label: 'Material', requiresReceipt: true, hint: 'Obrigatório anexar nota ou cupom fiscal do material.' }
-    ];
-
-    const INITIAL_STATE = {
-      technician: {
-        firstName: 'Benedito',
-        fullName: 'Benedito Araújo'
-      },
-      cycle: {
-        deadline: '08/12',
-        payDate: '15/12',
-        filter: 'all'
-      },
+    const INITIAL_DATA = {
       activities: [
-        {
-          id: 'act-1',
-          store: 'Shopping Anália Franco',
-          type: 'Inauguração',
-          date: '2026-11-28',
-          value: 400.00,
-          hasMeal: false,
-          mealValue: 0,
-          hasOvertime: false,
-          overtimeValue: 0,
-          status: 'A validar',
-          note: '',
-          disputeReason: '',
-          expenses: [
-            {
-              id: 'exp-101',
-              type: 'Estacionamento',
-              amount: 62.00,
-              description: 'Estacionamento 4 horas',
-              receiptName: 'estacionamento-28-11.jpg',
-              receiptSize: '1,2 MB'
-            }
-          ]
-        },
-        {
-          id: 'act-2',
-          store: 'Loja Tatuapé',
-          type: 'Cabeamento',
-          date: '2026-11-25',
-          value: 650.00,
-          hasMeal: true,
-          mealValue: 40.00,
-          hasOvertime: true,
-          overtimeValue: 80.00,
-          status: 'Confirmada',
-          note: 'Passagem de cabos de rede PDV e retaguarda',
-          disputeReason: '',
-          expenses: []
-        },
-        {
-          id: 'act-3',
-          store: 'Quiosque Santo André',
-          type: 'Troca de Quiosque',
-          date: '2026-11-21',
-          value: 890.00,
-          hasMeal: false,
-          mealValue: 0,
-          hasOvertime: false,
-          overtimeValue: 0,
-          status: 'Confirmada',
-          note: 'Migração completa de equipamentos e testes TEF',
-          disputeReason: '',
-          expenses: []
-        },
-        {
-          id: 'act-4',
-          store: 'Loja Mooca',
-          type: 'Field',
-          date: '2026-11-18',
-          value: 400.00,
-          hasMeal: false,
-          mealValue: 0,
-          hasOvertime: false,
-          overtimeValue: 0,
-          status: 'Aprovada',
-          note: 'Atendimento corretivo pinpad e switch',
-          disputeReason: '',
-          expenses: []
-        }
+        { id: 1, loja: 'BCG', tipo: 'Inauguração', data: '2026-12-03', valor: 220, alim: 40, he: 0, status: 'revisao', extraLabel: 'Alim. + R$ 40,00' },
+        { id: 2, loja: 'AAA', tipo: 'Telecom', data: '2026-12-10', valor: 220, alim: 40, he: 0, status: 'revisao', extraLabel: 'Alim. + R$ 40,00' },
+        { id: 3, loja: 'Shopping Anália Franco', tipo: 'Inauguração', data: '2026-11-28', valor: 400, alim: 0, he: 0, status: 'validar', extraLabel: 'Desp. + R$ 62,00' },
+        { id: 4, loja: 'Loja Tatuapé', tipo: 'Cabeamento', data: '2026-11-25', valor: 770, alim: 0, he: 80, status: 'confirmadas', extraLabel: 'HE + R$ 80,00' },
+        { id: 5, loja: 'Loja Moema', tipo: 'Inauguração', data: '2026-11-22', valor: 550, alim: 40, he: 0, status: 'confirmadas', extraLabel: 'Alim. + R$ 40,00' },
+        { id: 6, loja: 'Loja Pinheiros', tipo: 'Telecom', data: '2026-11-19', valor: 540, alim: 0, he: 0, status: 'confirmadas', extraLabel: 'Sem adicional' }
       ],
-      payment: {
-        current: {
-          method: 'PIX',
-          keyType: 'CPF',
-          keyMasked: '•••.•••.789-••',
-          keyRaw: '123.456.789-00',
-          holder: 'Benedito Araújo'
-        },
-        pendingChange: {
-          exists: true,
-          submittedAt: '02/12',
-          method: 'PIX',
-          keyType: 'E-mail',
-          keyValue: 'benedito.araujo@tecnico.com.br',
-          holder: 'Benedito Araújo'
-        }
-      }
+      expenses: [
+        { id: 101, tipo: 'Estacionamento', loja: 'Shopping Anália Franco', valor: 38.00 },
+        { id: 102, tipo: 'Pedágio', loja: 'Shopping Anália Franco', valor: 24.00 }
+      ]
     };
 
-    let state = loadState();
-    let route = {
-      screen: 'activities', // 'activities' | 'detail' | 'launch' | 'payment' | 'add-expense'
-      selectedActivityId: 'act-1',
-      modal: null // null | 'dispute' | 'edit-payment'
-    };
+    let appState = JSON.parse(localStorage.getItem('cadis_atividades_state_v1')) || JSON.parse(JSON.stringify(INITIAL_DATA));
+    let currentFilter = 'todas';
+    let hasHE = false;
+    let hasAlim = false;
 
-    let launchForm = {
-      store: '',
-      type: 'Inauguração',
-      customType: '',
-      date: '2026-12-03',
-      valueStr: '',
-      hasMeal: false,
-      hasOvertime: false,
-      overtimeValueStr: '',
-      note: ''
-    };
-
-    let expenseForm = {
-      activityId: 'act-1',
-      type: 'KM',
-      kmStr: '',
-      amountStr: '',
-      description: '',
-      receiptName: '',
-      receiptSize: ''
-    };
-
-    let disputeForm = {
-      reason: 'Valor divergente do combinado',
-      details: ''
-    };
-
-    let paymentForm = {
-      keyType: 'CPF',
-      keyValue: '',
-      holder: 'Benedito Araújo'
-    };
-
-    let toastMessage = null;
-    let toastTimer = null;
-
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(INITIAL_STATE));
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function resetDemoState() {
-      state = JSON.parse(JSON.stringify(INITIAL_STATE));
-      saveState();
-      route = { screen: 'activities', selectedActivityId: 'act-1', modal: null };
-      render();
-      showToast('Dados iniciais restaurados.');
-    }
-
-    function showToast(msg) {
-      toastMessage = msg;
-      render();
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastMessage = null;
-        render();
-      }, 3200);
-    }
-
-    function formatBRL(num) {
-      return Number(num || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function parseBRLInput(str) {
-      if (!str) return 0;
-      const clean = String(str).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
-      const v = parseFloat(clean);
-      return isNaN(v) ? 0 : Math.max(0, v);
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function formatShortDate(iso) {
-      if (!iso || !iso.includes('-')) return iso || '';
-      const [y, m, d] = iso.split('-');
+      if (!iso) return '';
+      const [, m, d] = iso.split('-');
       return `${d}/${m}`;
     }
 
-    function formatFullDate(iso) {
-      if (!iso || !iso.includes('-')) return iso || '';
-      const [y, m, d] = iso.split('-');
-      return `${d}/${m}/${y}`;
+    function saveState() {
+      localStorage.setItem('cadis_atividades_state_v1', JSON.stringify(appState));
     }
 
-    function getStatusPillClass(status) {
-      if (status === 'Confirmada' || status === 'Aprovada') return 'ok';
-      if (status === 'Contestada') return 'err';
-      if (status === 'Em revisão') return 'rev';
-      return 'wait';
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
     }
 
-    function esc(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+    function switchTab(tab) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
 
-    const ICONS = {
-      list: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg>`,
-      plus: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>`,
-      receipt: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"></path><path d="M8 7h8M8 11h8M8 15h5"></path></svg>`,
-      wallet: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 13h2"></path></svg>`,
-      back: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14201B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>`,
-      camera: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>`,
-      gallery: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 9"></path></svg>`,
-      check: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>`
-    };
-
-    function renderBottomNav(activeTab) {
-      return `
-        <nav class="tabs" aria-label="Navegação principal">
-          <button type="button" class="tab ${activeTab === 'activities' ? 'on' : ''}" onclick="goScreen('activities')">
-            ${ICONS.list}
-            <span>Atividades</span>
-          </button>
-          <button type="button" class="tab ${activeTab === 'launch' ? 'on' : ''}" onclick="goScreen('launch')">
-            ${ICONS.plus}
-            <span>Lançar</span>
-          </button>
-          <button type="button" class="tab ${activeTab === 'add-expense' ? 'on' : ''}" onclick="openAddExpense(route.selectedActivityId)">
-            ${ICONS.receipt}
-            <span>Despesas</span>
-          </button>
-          <button type="button" class="tab ${activeTab === 'payment' ? 'on' : ''}" onclick="goScreen('payment')">
-            ${ICONS.wallet}
-            <span>Pagamento</span>
-          </button>
-        </nav>
-      `;
-    }
-
-    function getActivityExtras(act) {
-      const mealVal = act.hasMeal ? Number(act.mealValue ?? MEAL_FIXED_VALUE) : 0;
-      const otVal = act.hasOvertime ? Number(act.overtimeValue ?? 0) : 0;
-      const expTotal = (act.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
-      return { mealVal, otVal, expTotal, extrasTotal: mealVal + otVal + expTotal };
-    }
-
-    // =========================================================================
-    // TELA 1 · ATIVIDADES DO CICLO
-    // =========================================================================
-    function renderActivitiesScreen() {
-      const all = state.activities;
-      const totalActivitiesValue = all.reduce((acc, a) => acc + Number(a.value || 0), 0);
-      const totalMealsValue = all.reduce((acc, a) => acc + (a.hasMeal ? Number(a.mealValue ?? MEAL_FIXED_VALUE) : 0), 0);
-      const totalOvertimeValue = all.reduce((acc, a) => acc + (a.hasOvertime ? Number(a.overtimeValue ?? 0) : 0), 0);
-      const totalExpensesValue = all.reduce((acc, a) => {
-        return acc + (a.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
-      }, 0);
-      const grandTotal = totalActivitiesValue + totalMealsValue + totalOvertimeValue + totalExpensesValue;
-
-      const confirmedCount = all.filter(a => a.status === 'Confirmada' || a.status === 'Aprovada').length;
-      const pendingCount = all.filter(a => a.status === 'A validar').length;
-      const pct = all.length > 0 ? Math.round((confirmedCount / all.length) * 100) : 0;
-
-      const filter = state.cycle.filter || 'all';
-      const filtered = all.filter(a => {
-        if (filter === 'pending') return a.status === 'A validar';
-        if (filter === 'ok') return a.status === 'Confirmada' || a.status === 'Aprovada';
-        if (filter === 'other') return a.status === 'Contestada' || a.status === 'Em revisão';
-        return true;
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.classList.toggle('text-[#165b3c]', active);
+        btn.classList.toggle('text-stone-500', !active);
+        const label = btn.querySelector('span');
+        label.classList.toggle('font-bold', active);
+        label.classList.toggle('font-semibold', !active);
       });
 
-      const listHtml = filtered.length === 0
-        ? `<div class="card" style="text-align:center;padding:24px 16px">
-             <div style="font-weight:600;margin-bottom:4px">Nenhuma atividade neste filtro</div>
-             <div class="mut">Altere o filtro acima ou lance uma nova atividade.</div>
-           </div>`
-        : filtered.map(act => {
-            const { mealVal, otVal, expTotal, extrasTotal } = getActivityExtras(act);
-            const pillCls = getStatusPillClass(act.status);
-            const subParts = [act.type, formatShortDate(act.date)];
-            if (otVal > 0) subParts.push(`HE +${formatBRL(otVal)}`);
-            if (mealVal > 0) subParts.push(`Alim. +${formatBRL(mealVal)}`);
-            if (expTotal > 0) subParts.push(`Desp. +${formatBRL(expTotal)}`);
-
-            return `
-              <button type="button" class="card card-link" onclick="openActivityDetail('${act.id}')">
-                <div style="min-width:0;flex:1">
-                  <div style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(act.store)}</div>
-                  <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(subParts.join(' · '))}</div>
-                </div>
-                <div style="text-align:right;flex-shrink:0">
-                  <div style="font-weight:700">${formatBRL(Number(act.value) + mealVal + otVal)}</div>
-                  <span class="pill ${pillCls}" style="margin-top:4px">${esc(act.status)}</span>
-                </div>
-              </button>
-            `;
-          }).join('');
-
-      const extrasSummary = [];
-      if (totalMealsValue > 0) extrasSummary.push(`${formatBRL(totalMealsValue)} alim.`);
-      if (totalOvertimeValue > 0) extrasSummary.push(`${formatBRL(totalOvertimeValue)} HE`);
-      if (totalExpensesValue > 0) extrasSummary.push(`${formatBRL(totalExpensesValue)} desp.`);
-
-      return `
-        <div class="screen-scroll">
-          <div class="top">
-            <div class="row">
-              <span class="mut">Olá, ${esc(state.technician.firstName)}</span>
-              <span class="pill ${pendingCount > 0 ? 'wait' : 'ok'}">
-                ${pendingCount > 0 ? `Validar até ${esc(state.cycle.deadline)}` : 'Tudo validado'}
-              </span>
-            </div>
-            <h1 class="h1" style="margin-top:10px">Atividades do ciclo</h1>
-          </div>
-
-          <div style="padding:8px 20px 0">
-            <div class="card" style="background:#0F6B4F;border-color:#0F6B4F;color:#fff">
-              <div class="row" style="align-items:flex-start">
-                <div>
-                  <div class="mut" style="color:#CFEBDD">Previsto para o pagamento de ${esc(state.cycle.payDate)}</div>
-                  <div style="font-size:34px;font-weight:700;letter-spacing:-.02em;margin:4px 0 2px">${formatBRL(grandTotal)}</div>
-                </div>
-              </div>
-              ${extrasSummary.length > 0 ? `
-                <div style="font-size:12px;color:#CFEBDD;margin-bottom:10px">
-                  ${formatBRL(totalActivitiesValue)} ativ. + ${extrasSummary.join(' + ')}
-                </div>
-              ` : '<div style="height:10px"></div>'}
-              <div style="height:8px;border-radius:4px;background:#2E8467;overflow:hidden">
-                <div style="width:${pct}%;height:8px;border-radius:4px;background:#fff;transition:width .3s ease"></div>
-              </div>
-              <div style="font-size:13px;margin-top:8px;color:#E4F4EB">${confirmedCount} de ${all.length} atividades confirmadas</div>
-            </div>
-          </div>
-
-          <div style="padding:18px 20px 0;display:flex;flex-direction:column;gap:10px">
-            <div class="row">
-              <span style="font-weight:700;font-size:16px">Lojas do período</span>
-              <span class="mut">${filtered.length} ${filtered.length === 1 ? 'atividade' : 'atividades'}</span>
-            </div>
-
-            <div class="filter-pills">
-              <button type="button" class="fpill ${filter === 'all' ? 'on' : ''}" onclick="setCycleFilter('all')">Todas (${all.length})</button>
-              <button type="button" class="fpill ${filter === 'pending' ? 'on' : ''}" onclick="setCycleFilter('pending')">A validar (${pendingCount})</button>
-              <button type="button" class="fpill ${filter === 'ok' ? 'on' : ''}" onclick="setCycleFilter('ok')">Confirmadas (${confirmedCount})</button>
-              <button type="button" class="fpill ${filter === 'other' ? 'on' : ''}" onclick="setCycleFilter('other')">Revisão / Contestadas</button>
-            </div>
-
-            ${listHtml}
-          </div>
-        </div>
-        ${renderBottomNav('activities')}
-      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // TELA 2 · VALIDAR ATIVIDADE
-    // =========================================================================
-    function renderDetailScreen() {
-      const act = state.activities.find(a => a.id === route.selectedActivityId) || state.activities[0];
-      if (!act) {
-        route.screen = 'activities';
-        return renderActivitiesScreen();
-      }
-
-      const { mealVal, otVal, expTotal } = getActivityExtras(act);
-      const pillCls = getStatusPillClass(act.status);
-      const isConfirmed = act.status === 'Confirmada' || act.status === 'Aprovada';
-
-      const expensesHtml = (act.expenses || []).length === 0
-        ? `<div class="mut" style="padding:10px 0;border-top:1px solid #EDF0EA;margin-top:10px">Nenhuma despesa lançada nesta atividade.</div>`
-        : (act.expenses || []).map(exp => `
-            <div class="kv" style="margin-top:6px">
-              <div style="flex:1;min-width:0">
-                <div style="color:#14201B;font-weight:500">${esc(exp.type)}${exp.description ? ` · ${esc(exp.description)}` : ''}</div>
-                <div style="font-size:12px;color:#4A5A52;margin-top:2px">
-                  ${exp.receiptName
-                    ? `<span style="color:#0B4F39;font-weight:600">✓ ${esc(exp.receiptName)}</span>`
-                    : `<span>Sem comprovante anexado</span>`
-                  }
-                </div>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-                <span style="font-weight:700;color:#14201B">${formatBRL(exp.amount)}</span>
-                <button type="button" onclick="removeExpense('${act.id}', '${exp.id}')" title="Remover despesa" style="border:0;background:#F5F6F3;color:#8A1C1C;border-radius:8px;width:28px;height:28px;cursor:pointer;font-weight:700">✕</button>
-              </div>
-            </div>
-          `).join('');
-
-      return `
-        <div class="screen-scroll">
-          <div class="top">
-            <button type="button" class="back-btn" onclick="goScreen('activities')" aria-label="Voltar">
-              ${ICONS.back}
-              <span>Atividades</span>
-            </button>
-            <h1 class="h1" style="margin-top:4px">${esc(act.store)}</h1>
-            <p class="sub">${esc(act.type)} · ${formatFullDate(act.date)}</p>
-          </div>
-
-          <div style="padding:8px 20px 0;display:flex;flex-direction:column;gap:12px">
-            <div class="card">
-              <div class="row">
-                <span class="mut">Valor da atividade</span>
-                <span class="pill ${pillCls}">${esc(act.status)}</span>
-              </div>
-              <div style="font-size:32px;font-weight:700;letter-spacing:-.02em;margin:6px 0 0">${formatBRL(act.value)}</div>
-              <div class="kv" style="margin-top:10px">
-                <span>Hora extra</span>
-                <span style="color:${act.hasOvertime ? '#0B4F39' : '#4A5A52'}">${act.hasOvertime ? `Sim · ${formatBRL(otVal)}` : 'Não houve'}</span>
-              </div>
-              <div class="kv">
-                <span>Alimentação (almoço/janta)</span>
-                <span style="color:${act.hasMeal ? '#0B4F39' : '#4A5A52'}">${act.hasMeal ? `Sim · ${formatBRL(mealVal)}` : 'Não'}</span>
-              </div>
-              ${act.note ? `<div class="mut" style="padding-top:8px;border-top:1px solid #EDF0EA">${esc(act.note)}</div>` : ''}
-            </div>
-
-            ${act.status === 'Contestada' ? `
-              <div class="err-box">
-                <strong>Contestação enviada ao administrativo:</strong><br/>
-                ${esc(act.disputeReason)}
-              </div>
-            ` : ''}
-
-            ${act.status === 'Em revisão' ? `
-              <div class="warn-box">
-                <strong>Atividade lançada manualmente:</strong><br/>
-                Aguardando conferência do administrativo para liberar no pagamento.
-              </div>
-            ` : ''}
-
-            ${isConfirmed ? `
-              <button type="button" class="btn sec" style="border-color:#0F6B4F;color:#0B4F39;background:#F3FAF6" disabled>
-                ${ICONS.check} Atividade ${act.status.toLowerCase()}
-              </button>
-              <button type="button" class="btn sec" onclick="openDisputeModal('${act.id}')">Algo está errado</button>
-            ` : `
-              <button type="button" class="btn pri" onclick="confirmActivity('${act.id}')">Está correto</button>
-              <button type="button" class="btn sec" onclick="openDisputeModal('${act.id}')">Algo está errado</button>
-            `}
-
-            <div class="card" style="margin-top:6px">
-              <div class="row">
-                <span style="font-weight:700">Despesas desta atividade</span>
-                <span style="font-weight:700;color:#0F6B4F;font-size:14px">${formatBRL(expTotal)}</span>
-              </div>
-              ${expensesHtml}
-              <button type="button" class="btn sec" style="height:46px;margin-top:10px" onclick="openAddExpense('${act.id}')">
-                + Adicionar despesa
-              </button>
-              <div class="mut" style="margin-top:8px">Pedágio, estacionamento, condução/Uber e material exigem comprovante.</div>
-            </div>
-          </div>
-        </div>
-        ${renderBottomNav('activities')}
-      `;
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        const isActive = chip.dataset.filter === filter;
+        chip.className = isActive
+          ? 'filter-chip px-3.5 py-1.5 rounded-full bg-stone-900 text-white text-xs font-bold shrink-0 whitespace-nowrap'
+          : 'filter-chip px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-semibold shrink-0 whitespace-nowrap';
+      });
+      renderActivities();
     }
 
-    // =========================================================================
-    // TELA 3 · LANÇAR ATIVIDADE (OUTROS + ALIMENTAÇÃO R$ 40 + HORA EXTRA E VALOR)
-    // =========================================================================
-    function renderLaunchScreen() {
-      const isOther = launchForm.type === 'Outros';
+    function toggleHE(val) {
+      hasHE = val;
+      const btnNao = document.getElementById('btn-he-nao');
+      const btnSim = document.getElementById('btn-he-sim');
+      const extraBox = document.getElementById('he-extra-fields');
+      const statusText = document.getElementById('he-status-text');
 
-      return `
-        <div class="screen-scroll">
-          <div class="top">
-            <h1 class="h1" style="margin-top:8px">Lançar atividade</h1>
-            <p class="sub">Use quando uma atividade sua não apareceu na lista.</p>
-          </div>
-
-          <form onsubmit="submitNewActivity(event)" style="padding:12px 20px 0;display:flex;flex-direction:column;gap:14px">
-            <div>
-              <label class="lbl" for="loja">Loja</label>
-              <input class="inp" id="loja" type="text" required placeholder="Nome da loja" value="${esc(launchForm.store)}" oninput="launchForm.store = this.value" />
-            </div>
-
-            <div>
-              <label class="lbl" for="tipo">Tipo de atividade</label>
-              <select class="inp" id="tipo" onchange="launchForm.type = this.value; render();">
-                ${ACTIVITY_TYPES.map(t => `<option value="${esc(t)}" ${launchForm.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
-              </select>
-            </div>
-
-            ${isOther ? `
-              <div>
-                <label class="lbl" for="tipo-outro">Qual atividade foi realizada?</label>
-                <input class="inp" id="tipo-outro" type="text" required placeholder="Descreva o nome da atividade" value="${esc(launchForm.customType)}" oninput="launchForm.customType = this.value" />
-              </div>
-            ` : ''}
-
-            <div class="row" style="align-items:flex-start">
-              <div style="flex:1">
-                <label class="lbl" for="data">Data</label>
-                <input class="inp" id="data" type="date" required value="${esc(launchForm.date)}" onchange="launchForm.date = this.value" />
-              </div>
-              <div style="flex:1">
-                <label class="lbl" for="valor">Valor combinado</label>
-                <input class="inp" id="valor" type="text" inputmode="decimal" required placeholder="R$ 0,00" value="${esc(launchForm.valueStr)}" oninput="launchForm.valueStr = this.value" />
-              </div>
-            </div>
-
-            <div>
-              <div class="row" style="margin-bottom:6px">
-                <span class="lbl" style="margin-bottom:0">Houve hora extra?</span>
-                <span class="mut" style="font-weight:600;color:${launchForm.hasOvertime ? '#0B4F39' : '#4A5A52'}">
-                  ${launchForm.hasOvertime ? 'Com adicional HE' : 'Sem hora extra'}
-                </span>
-              </div>
-              <div class="seg-group">
-                <button type="button"
-                        class="seg-btn ${!launchForm.hasOvertime ? 'active' : ''}"
-                        onclick="launchForm.hasOvertime = false; launchForm.overtimeValueStr = ''; render();">
-                  Não houve
-                </button>
-                <button type="button"
-                        class="seg-btn ${launchForm.hasOvertime ? 'active' : ''}"
-                        onclick="launchForm.hasOvertime = true; render();">
-                  Sim, houve HE
-                </button>
-              </div>
-              ${launchForm.hasOvertime ? `
-                <div style="margin-top:10px">
-                  <label class="lbl" for="valor-he">Valor da hora extra</label>
-                  <input class="inp" id="valor-he" type="text" inputmode="decimal" required placeholder="Ex: 80,00" value="${esc(launchForm.overtimeValueStr)}" oninput="launchForm.overtimeValueStr = this.value" />
-                </div>
-              ` : ''}
-            </div>
-
-            <div>
-              <div class="row" style="margin-bottom:6px">
-                <span class="lbl" style="margin-bottom:0">Alimentação (almoço/janta)</span>
-                <span class="mut" style="font-weight:600;color:${launchForm.hasMeal ? '#0B4F39' : '#4A5A52'}">
-                  ${launchForm.hasMeal ? '+ R$ 40,00 (fixo)' : 'Sem adicional'}
-                </span>
-              </div>
-              <div class="seg-group">
-                <button type="button"
-                        class="seg-btn ${!launchForm.hasMeal ? 'active' : ''}"
-                        onclick="launchForm.hasMeal = false; render();">
-                  Não teve
-                </button>
-                <button type="button"
-                        class="seg-btn ${launchForm.hasMeal ? 'active' : ''}"
-                        onclick="launchForm.hasMeal = true; render();">
-                  Teve · R$ 40,00
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label class="lbl" for="obs">Observação</label>
-              <textarea class="inp" id="obs" placeholder="Quem acionou, com quem foi, detalhes úteis" oninput="launchForm.note = this.value">${esc(launchForm.note)}</textarea>
-            </div>
-
-            <div class="warn-box">
-              Atividades lançadas por você passam pela revisão do administrativo antes de entrar no pagamento.
-            </div>
-
-            <button type="submit" class="btn pri">Enviar para revisão</button>
-          </form>
-        </div>
-        ${renderBottomNav('launch')}
-      `;
-    }
-
-    // =========================================================================
-    // TELA 4 · DADOS DE PAGAMENTO
-    // =========================================================================
-    function renderPaymentScreen() {
-      const cur = state.payment.current;
-      const pend = state.payment.pendingChange;
-
-      return `
-        <div class="screen-scroll">
-          <div class="top">
-            <h1 class="h1" style="margin-top:8px">Dados de pagamento</h1>
-            <p class="sub">Usados no pagamento do dia 15.</p>
-          </div>
-
-          <div style="padding:12px 20px 0;display:flex;flex-direction:column;gap:12px">
-            <div class="card">
-              <div class="row" style="margin-bottom:6px">
-                <span style="font-weight:700">Cadastro atual</span>
-                <span class="pill ok">Aprovado</span>
-              </div>
-              <div class="kv"><span>Forma</span><span>${esc(cur.method)}</span></div>
-              <div class="kv"><span>Tipo de chave</span><span>${esc(cur.keyType)}</span></div>
-              <div class="kv"><span>Chave</span><span>${esc(cur.keyMasked)}</span></div>
-              <div class="kv"><span>Titular</span><span>${esc(cur.holder)}</span></div>
-            </div>
-
-            ${pend && pend.exists ? `
-              <div class="card" style="background:#FFF7E6;border-color:#F2D9A6">
-                <div class="row">
-                  <span style="font-weight:700;color:#5C3A00">Alteração em análise</span>
-                  <span class="pill wait">Pendente</span>
-                </div>
-                <p style="margin:8px 0 0;font-size:14px;color:#5C3A00;line-height:1.4">
-                  Enviada em ${esc(pend.submittedAt)} (${esc(pend.keyType)}: <strong>${esc(pend.keyValue)}</strong>). Até o financeiro aprovar, o pagamento usa o cadastro atual.
-                </p>
-                <div style="margin-top:10px;display:flex;justify-content:flex-end">
-                  <button type="button" onclick="cancelPendingPaymentChange()" style="border:0;background:none;color:#7A3E00;font:600 12.5px 'Inter',sans-serif;text-decoration:underline;cursor:pointer">
-                    Cancelar solicitação
-                  </button>
-                </div>
-              </div>
-            ` : ''}
-
-            <button type="button" class="btn sec" onclick="openEditPaymentModal()">Alterar dados de pagamento</button>
-            <p class="mut" style="margin:0">Por segurança, mudanças só valem depois da aprovação do financeiro.</p>
-          </div>
-        </div>
-        ${renderBottomNav('payment')}
-      `;
-    }
-
-    // =========================================================================
-    // TELA 5 · ADICIONAR DESPESA (KM, PEDÁGIO, ESTACIONAMENTO, CONDUÇÃO/UBER, MATERIAL)
-    // =========================================================================
-    function renderAddExpenseScreen() {
-      const targetId = expenseForm.activityId || route.selectedActivityId || state.activities[0]?.id;
-      const act = state.activities.find(a => a.id === targetId) || state.activities[0];
-      const currentMeta = EXPENSE_TYPES.find(x => x.id === expenseForm.type) || EXPENSE_TYPES[0];
-      const requiresReceipt = currentMeta.requiresReceipt;
-      const missingReceipt = requiresReceipt && !expenseForm.receiptName;
-      const isKm = expenseForm.type === 'KM';
-
-      return `
-        <div class="screen-scroll">
-          <div class="top">
-            <button type="button" class="back-btn" onclick="goScreen('activities')" aria-label="Voltar">
-              ${ICONS.back}
-              <span>Voltar</span>
-            </button>
-            <h1 class="h1" style="margin-top:4px">Adicionar despesa</h1>
-            <p class="sub">Atividade: ${esc(act.store)} · ${formatShortDate(act.date)}</p>
-          </div>
-
-          <form onsubmit="submitExpense(event)" style="padding:8px 20px 0;display:flex;flex-direction:column;gap:14px">
-            <div>
-              <label class="lbl" for="exp-act">Vincular à atividade</label>
-              <select class="inp" id="exp-act" onchange="expenseForm.activityId = this.value; route.selectedActivityId = this.value; render();">
-                ${state.activities.map(a => `
-                  <option value="${esc(a.id)}" ${a.id === act.id ? 'selected' : ''}>
-                    ${esc(a.store)} · ${esc(a.type)} (${formatShortDate(a.date)})
-                  </option>
-                `).join('')}
-              </select>
-            </div>
-
-            <div>
-              <span class="lbl">Tipo de despesa</span>
-              <div class="chip-group">
-                ${EXPENSE_TYPES.map(t => `
-                  <button type="button"
-                          class="chip ${expenseForm.type === t.id ? 'active' : ''}"
-                          aria-pressed="${expenseForm.type === t.id}"
-                          onclick="selectExpenseType('${t.id}')">
-                    ${esc(t.label)}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            ${isKm ? `
-              <div class="row" style="align-items:flex-start">
-                <div style="flex:1">
-                  <label class="lbl" for="dkm">Distância (KM)</label>
-                  <input class="inp" id="dkm" type="text" inputmode="decimal" placeholder="Ex: 252" value="${esc(expenseForm.kmStr)}" oninput="onKmInput(this.value)" />
-                </div>
-                <div style="flex:1">
-                  <label class="lbl" for="dv">Valor (R$ 1,00/km)</label>
-                  <input class="inp" id="dv" type="text" inputmode="decimal" required placeholder="0,00" value="${esc(expenseForm.amountStr)}" oninput="expenseForm.amountStr = this.value" />
-                </div>
-              </div>
-              <div>
-                <label class="lbl" for="dd">Trajeto / Descrição</label>
-                <input class="inp" id="dd" type="text" required placeholder="Ex: Ida e volta loja (252 km)" value="${esc(expenseForm.description)}" oninput="expenseForm.description = this.value" />
-              </div>
-            ` : `
-              <div class="row" style="align-items:flex-start">
-                <div style="flex:1">
-                  <label class="lbl" for="dv">Valor</label>
-                  <input class="inp" id="dv" type="text" inputmode="decimal" required placeholder="0,00" value="${esc(expenseForm.amountStr)}" oninput="expenseForm.amountStr = this.value" />
-                </div>
-                <div style="flex:2">
-                  <label class="lbl" for="dd">Descrição</label>
-                  <input class="inp" id="dd" type="text" required placeholder="Ex: ${esc(expenseForm.label || expenseForm.type)} na loja" value="${esc(expenseForm.description)}" oninput="expenseForm.description = this.value" />
-                </div>
-              </div>
-            `}
-
-            <div>
-              <span class="lbl">
-                Comprovante ${requiresReceipt ? '(obrigatório)' : '(opcional para KM)'}
-              </span>
-              <div style="border:1.5px dashed #9FB0A5;border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:10px">
-                <div class="row" style="gap:10px">
-                  <button type="button" class="btn sec" style="height:48px" onclick="triggerReceiptPicker(true)">
-                    ${ICONS.camera} Tirar foto
-                  </button>
-                  <button type="button" class="btn sec" style="height:48px" onclick="triggerReceiptPicker(false)">
-                    ${ICONS.gallery} Galeria
-                  </button>
-                </div>
-                <div class="mut">${esc(currentMeta.hint)} Foto ou PDF, até 5 MB.</div>
-              </div>
-
-              ${expenseForm.receiptName ? `
-                <div class="row" style="margin-top:10px;padding:10px 12px;background:#DCF2E6;border-radius:12px">
-                  <span style="font-size:13.5px;color:#0B4F39;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-                    ${esc(expenseForm.receiptName)}${expenseForm.receiptSize ? ` · ${esc(expenseForm.receiptSize)}` : ''}
-                  </span>
-                  <button type="button" onclick="clearExpenseReceipt()" style="border:0;background:none;color:#0B4F39;font:600 13.5px 'Inter',sans-serif;height:36px;padding:0 6px;cursor:pointer;flex-shrink:0">
-                    Remover
-                  </button>
-                </div>
-              ` : ''}
-            </div>
-
-            <div class="warn-box">
-              Sem comprovante, despesas de pedágio, estacionamento, condução/Uber e material não entram no pagamento.
-            </div>
-
-            <button type="submit" class="btn pri" ${missingReceipt ? 'disabled' : ''}>
-              Enviar despesa
-            </button>
-          </form>
-        </div>
-        ${renderBottomNav('add-expense')}
-      `;
-    }
-
-    // =========================================================================
-    // MODAIS COMPLEMENTARES (CONTESTAÇÃO & ALTERAR DADOS PIX)
-    // =========================================================================
-    function renderModal() {
-      if (!route.modal) return '';
-
-      if (route.modal === 'dispute') {
-        const act = state.activities.find(a => a.id === route.selectedActivityId);
-        const reasons = [
-          'Valor divergente do combinado',
-          'Data ou loja incorreta',
-          'Hora extra ou alimentação não contabilizada',
-          'Atividade duplicada',
-          'Outro motivo'
-        ];
-        return `
-          <div class="sheet-backdrop" onclick="if(event.target===this) closeModal()">
-            <div class="sheet">
-              <div class="sheet-handle"></div>
-              <h2 class="h1" style="font-size:20px">O que está errado?</h2>
-              <p class="sub">${esc(act?.store || '')} · ${formatBRL(act?.value || 0)}</p>
-
-              <form onsubmit="submitDispute(event)" style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
-                <div>
-                  <label class="lbl">Motivo</label>
-                  <select class="inp" onchange="disputeForm.reason = this.value">
-                    ${reasons.map(r => `<option value="${r}" ${disputeForm.reason === r ? 'selected' : ''}>${r}</option>`).join('')}
-                  </select>
-                </div>
-
-                <div>
-                  <label class="lbl">Detalhes para o administrativo</label>
-                  <textarea class="inp" required placeholder="Explique o valor correto ou o que precisa ser ajustado" oninput="disputeForm.details = this.value">${esc(disputeForm.details)}</textarea>
-                </div>
-
-                <div class="row" style="gap:10px;margin-top:4px">
-                  <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
-                  <button type="submit" class="btn pri">Enviar contestação</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        `;
-      }
-
-      if (route.modal === 'edit-payment') {
-        const keyTypes = ['CPF', 'E-mail', 'Telefone', 'Chave aleatória'];
-        return `
-          <div class="sheet-backdrop" onclick="if(event.target===this) closeModal()">
-            <div class="sheet">
-              <div class="sheet-handle"></div>
-              <h2 class="h1" style="font-size:20px">Alterar dados PIX</h2>
-              <p class="sub">A alteração será enviada para aprovação do financeiro.</p>
-
-              <form onsubmit="submitPaymentChange(event)" style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
-                <div>
-                  <label class="lbl">Tipo de chave PIX</label>
-                  <select class="inp" onchange="paymentForm.keyType = this.value">
-                    ${keyTypes.map(k => `<option value="${k}" ${paymentForm.keyType === k ? 'selected' : ''}>${k}</option>`).join('')}
-                  </select>
-                </div>
-
-                <div>
-                  <label class="lbl">Nova chave PIX</label>
-                  <input class="inp" type="text" required placeholder="Digite a chave PIX" value="${esc(paymentForm.keyValue)}" oninput="paymentForm.keyValue = this.value" />
-                </div>
-
-                <div>
-                  <label class="lbl">Titular da conta</label>
-                  <input class="inp" type="text" required value="${esc(paymentForm.holder)}" oninput="paymentForm.holder = this.value" />
-                </div>
-
-                <div class="row" style="gap:10px;margin-top:4px">
-                  <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
-                  <button type="submit" class="btn pri">Enviar alteração</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        `;
-      }
-
-      return '';
-    }
-
-    // =========================================================================
-    // AÇÕES E TRANSIÇÕES DE ESTADO
-    // =========================================================================
-    function goScreen(screen) {
-      route.screen = screen;
-      route.modal = null;
-      render();
-    }
-
-    function setCycleFilter(f) {
-      state.cycle.filter = f;
-      saveState();
-      render();
-    }
-
-    function openActivityDetail(id) {
-      route.selectedActivityId = id;
-      route.screen = 'detail';
-      route.modal = null;
-      render();
-    }
-
-    function confirmActivity(id) {
-      const act = state.activities.find(a => a.id === id);
-      if (!act) return;
-      act.status = 'Confirmada';
-      act.disputeReason = '';
-      saveState();
-      render();
-      showToast('Atividade confirmada para o pagamento.');
-    }
-
-    function openDisputeModal(id) {
-      route.selectedActivityId = id;
-      disputeForm = { reason: 'Valor divergente do combinado', details: '' };
-      route.modal = 'dispute';
-      render();
-    }
-
-    function closeModal() {
-      route.modal = null;
-      render();
-    }
-
-    function submitDispute(e) {
-      e.preventDefault();
-      const act = state.activities.find(a => a.id === route.selectedActivityId);
-      if (!act) return;
-      act.status = 'Contestada';
-      act.disputeReason = `${disputeForm.reason}${disputeForm.details.trim() ? ' — ' + disputeForm.details.trim() : ''}`;
-      saveState();
-      route.modal = null;
-      render();
-      showToast('Contestação enviada ao administrativo.');
-    }
-
-    function openAddExpense(actId) {
-      const validId = actId || route.selectedActivityId || state.activities[0]?.id || 'act-1';
-      route.selectedActivityId = validId;
-      expenseForm = {
-        activityId: validId,
-        type: 'KM',
-        kmStr: '',
-        amountStr: '',
-        description: '',
-        receiptName: '',
-        receiptSize: ''
-      };
-      route.screen = 'add-expense';
-      route.modal = null;
-      render();
-    }
-
-    function selectExpenseType(typeId) {
-      expenseForm.type = typeId;
-      if (typeId !== 'KM') {
-        expenseForm.kmStr = '';
-      }
-      render();
-    }
-
-    function onKmInput(val) {
-      expenseForm.kmStr = val;
-      const kms = parseBRLInput(val);
-      const dvEl = document.getElementById('dv');
-      if (kms > 0) {
-        const computed = (kms * KM_RATE).toFixed(2).replace('.', ',');
-        expenseForm.amountStr = computed;
-        if (dvEl) dvEl.value = computed;
+      if (hasHE) {
+        btnSim.className = 'h-12 px-3 rounded-2xl border-2 border-[#165b3c] bg-emerald-50/70 text-[#165b3c] text-xs font-bold transition';
+        btnNao.className = 'h-12 px-3 rounded-2xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold transition';
+        extraBox.classList.remove('hidden');
+        updateHEText();
       } else {
-        expenseForm.amountStr = '';
-        if (dvEl) dvEl.value = '';
+        btnNao.className = 'h-12 px-3 rounded-2xl border-2 border-[#165b3c] bg-emerald-50/70 text-[#165b3c] text-xs font-bold transition';
+        btnSim.className = 'h-12 px-3 rounded-2xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold transition';
+        extraBox.classList.add('hidden');
+        document.getElementById('input-he-valor').value = '';
+        statusText.textContent = 'Sem hora extra';
       }
     }
 
-    function triggerReceiptPicker(useCamera) {
-      const input = document.getElementById('file-picker');
-      input.value = '';
-      if (useCamera) input.setAttribute('capture', 'environment');
-      else input.removeAttribute('capture');
-
-      input.onchange = (ev) => {
-        const file = ev.target.files && ev.target.files[0];
-        if (!file) return;
-        const sizeMb = (file.size / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
-        expenseForm.receiptName = file.name;
-        expenseForm.receiptSize = sizeMb;
-        render();
-      };
-      input.click();
+    function updateHEText() {
+      const v = parseFloat(document.getElementById('input-he-valor').value) || 0;
+      document.getElementById('he-status-text').textContent = v > 0 ? `HE: ${formatBRL(v)}` : 'Informe o valor da HE';
     }
 
-    function clearExpenseReceipt() {
-      expenseForm.receiptName = '';
-      expenseForm.receiptSize = '';
-      render();
+    function toggleAlim(val) {
+      hasAlim = val;
+      const btnNao = document.getElementById('btn-alim-nao');
+      const btnSim = document.getElementById('btn-alim-sim');
+      const statusText = document.getElementById('alim-status-text');
+
+      if (hasAlim) {
+        btnSim.className = 'h-12 px-3 rounded-2xl border-2 border-[#165b3c] bg-emerald-50/70 text-[#165b3c] text-xs font-bold transition';
+        btnNao.className = 'h-12 px-3 rounded-2xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold transition';
+        statusText.textContent = '+ R$ 40,00';
+      } else {
+        btnNao.className = 'h-12 px-3 rounded-2xl border-2 border-[#165b3c] bg-emerald-50/70 text-[#165b3c] text-xs font-bold transition';
+        btnSim.className = 'h-12 px-3 rounded-2xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold transition';
+        statusText.textContent = 'Sem adicional';
+      }
     }
 
-    function submitExpense(e) {
+    function handleSaveActivity(e) {
       e.preventDefault();
-      const targetId = expenseForm.activityId || route.selectedActivityId;
-      const act = state.activities.find(a => a.id === targetId);
-      if (!act) return;
+      const loja = document.getElementById('input-loja').value.trim();
+      const tipo = document.getElementById('input-tipo').value;
+      const data = document.getElementById('input-data').value;
+      const valor = parseFloat(document.getElementById('input-valor').value) || 0;
+      const heValor = hasHE ? (parseFloat(document.getElementById('input-he-valor').value) || 0) : 0;
+      const alimValor = hasAlim ? 40 : 0;
 
-      const amount = parseBRLInput(expenseForm.amountStr);
-      if (amount <= 0) {
-        showToast('Informe um valor válido para a despesa.');
-        return;
-      }
-      const meta = EXPENSE_TYPES.find(x => x.id === expenseForm.type) || EXPENSE_TYPES[0];
-      if (meta.requiresReceipt && !expenseForm.receiptName) {
-        showToast(`Anexe o comprovante para ${meta.label}.`);
-        return;
-      }
+      const extras = [];
+      if (alimValor > 0) extras.push('Alim. + R$ 40,00');
+      if (heValor > 0) extras.push(`HE + ${formatBRL(heValor)}`);
 
-      act.expenses = act.expenses || [];
-      act.expenses.push({
-        id: 'exp-' + Date.now(),
-        type: expenseForm.type,
-        amount,
-        description: expenseForm.description.trim() || (expenseForm.type === 'KM' && expenseForm.kmStr ? `${expenseForm.kmStr} km` : expenseForm.type),
-        receiptName: expenseForm.receiptName,
-        receiptSize: expenseForm.receiptSize
+      appState.activities.unshift({
+        id: Date.now(),
+        loja,
+        tipo,
+        data,
+        valor,
+        alim: alimValor,
+        he: heValor,
+        status: 'revisao',
+        extraLabel: extras.length ? extras.join(' · ') : 'Sem adicional'
       });
 
       saveState();
-      route.selectedActivityId = act.id;
-      route.screen = 'detail';
-      render();
-      showToast('Despesa adicionada à atividade.');
+      e.target.reset();
+      document.getElementById('input-data').value = '2026-12-03';
+      toggleHE(false);
+      toggleAlim(false);
+      renderAll();
+      switchTab('atividades');
+      showToast('Atividade enviada para validação!');
     }
 
-    function removeExpense(actId, expId) {
-      const act = state.activities.find(a => a.id === actId);
-      if (!act) return;
-      act.expenses = (act.expenses || []).filter(e => e.id !== expId);
-      saveState();
-      render();
-      showToast('Despesa removida.');
-    }
-
-    function submitNewActivity(e) {
+    function handleSaveExpense(e) {
       e.preventDefault();
-      const val = parseBRLInput(launchForm.valueStr);
-      const otVal = launchForm.hasOvertime ? parseBRLInput(launchForm.overtimeValueStr) : 0;
-      const finalType = launchForm.type === 'Outros'
-        ? (launchForm.customType.trim() || 'Outros')
-        : launchForm.type;
+      const tipo = document.getElementById('exp-tipo').value;
+      const valor = parseFloat(document.getElementById('exp-valor').value) || 0;
+      const loja = document.getElementById('exp-loja').value.trim();
 
-      if (!launchForm.store.trim() || val <= 0) {
-        showToast('Preencha a loja e um valor válido.');
-        return;
-      }
-      if (launchForm.type === 'Outros' && !launchForm.customType.trim()) {
-        showToast('Informe o nome da atividade realizada.');
-        return;
-      }
-      if (launchForm.hasOvertime && otVal <= 0) {
-        showToast('Informe o valor da hora extra.');
-        return;
-      }
-
-      const newAct = {
-        id: 'act-' + Date.now(),
-        store: launchForm.store.trim(),
-        type: finalType,
-        date: launchForm.date || '2026-12-03',
-        value: val,
-        hasMeal: Boolean(launchForm.hasMeal),
-        mealValue: launchForm.hasMeal ? MEAL_FIXED_VALUE : 0,
-        hasOvertime: Boolean(launchForm.hasOvertime),
-        overtimeValue: launchForm.hasOvertime ? otVal : 0,
-        status: 'Em revisão',
-        note: launchForm.note.trim(),
-        disputeReason: '',
-        expenses: []
-      };
-
-      state.activities.unshift(newAct);
-      saveState();
-
-      launchForm = {
-        store: '',
-        type: 'Inauguração',
-        customType: '',
-        date: '2026-12-03',
-        valueStr: '',
-        hasMeal: false,
-        hasOvertime: false,
-        overtimeValueStr: '',
-        note: ''
-      };
-
-      route.screen = 'activities';
-      state.cycle.filter = 'all';
-      render();
-      showToast('Atividade enviada para revisão do administrativo.');
-    }
-
-    function openEditPaymentModal() {
-      paymentForm = {
-        keyType: 'CPF',
-        keyValue: '',
-        holder: state.payment.current.holder
-      };
-      route.modal = 'edit-payment';
-      render();
-    }
-
-    function submitPaymentChange(e) {
-      e.preventDefault();
-      if (!paymentForm.keyValue.trim()) return;
-
-      const today = new Date();
-      const dd = String(today.getDate()).padStart(2, '0');
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-
-      state.payment.pendingChange = {
-        exists: true,
-        submittedAt: `${dd}/${mm}`,
-        method: 'PIX',
-        keyType: paymentForm.keyType,
-        keyValue: paymentForm.keyValue.trim(),
-        holder: paymentForm.holder.trim() || state.payment.current.holder
-      };
+      appState.expenses.unshift({
+        id: Date.now(),
+        tipo,
+        loja,
+        valor
+      });
 
       saveState();
-      route.modal = null;
-      render();
-      showToast('Alteração de PIX enviada para análise do financeiro.');
+      e.target.reset();
+      renderAll();
+      showToast('Despesa registrada!');
     }
 
-    function cancelPendingPaymentChange() {
-      state.payment.pendingChange.exists = false;
+    function cycleActivityStatus(id) {
+      const item = appState.activities.find(a => a.id === id);
+      if (!item) return;
+      const order = ['validar', 'revisao', 'confirmadas'];
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
       saveState();
-      render();
-      showToast('Solicitação de alteração cancelada.');
+      renderAll();
     }
 
-    function render() {
-      const app = document.getElementById('app');
-      let screenHtml = '';
+    function renderActivities() {
+      const list = document.getElementById('activities-list');
+      const filtered = appState.activities.filter(a => currentFilter === 'todas' || a.status === currentFilter);
 
-      if (route.screen === 'activities') screenHtml = renderActivitiesScreen();
-      else if (route.screen === 'detail') screenHtml = renderDetailScreen();
-      else if (route.screen === 'launch') screenHtml = renderLaunchScreen();
-      else if (route.screen === 'payment') screenHtml = renderPaymentScreen();
-      else if (route.screen === 'add-expense') screenHtml = renderAddExpenseScreen();
+      const countTodas = appState.activities.length;
+      const countValidar = appState.activities.filter(a => a.status === 'validar').length;
+      const countConf = appState.activities.filter(a => a.status === 'confirmadas').length;
+      const countRev = appState.activities.filter(a => a.status === 'revisao').length;
 
-      const toastHtml = toastMessage
-        ? `<div class="toast"><span>${esc(toastMessage)}</span></div>`
-        : '';
+      document.getElementById('total-atividades-label').textContent = `${countTodas} atividades`;
+      document.querySelector('[data-filter="todas"]').textContent = `Todas (${countTodas})`;
+      document.querySelector('[data-filter="validar"]').textContent = `A validar (${countValidar})`;
+      document.querySelector('[data-filter="confirmadas"]').textContent = `Confirmadas (${countConf})`;
+      document.querySelector('[data-filter="revisao"]').textContent = `Em revisão (${countRev})`;
 
-      app.innerHTML = screenHtml + renderModal() + toastHtml;
+      const badgeMap = {
+        revisao: { label: 'Em revisão', cls: 'bg-sky-100/80 text-sky-800' },
+        validar: { label: 'A validar', cls: 'bg-amber-100/90 text-amber-800' },
+        confirmadas: { label: 'Confirmada', cls: 'bg-emerald-100/90 text-emerald-800' }
+      };
+
+      list.innerHTML = filtered.map(item => {
+        const badge = badgeMap[item.status] || badgeMap.revisao;
+        return `
+          <div onclick="cycleActivityStatus(${item.id})" class="bg-white rounded-2xl p-3.5 border border-stone-200/80 shadow-2xs flex items-center justify-between gap-3 active:scale-[0.99] transition cursor-pointer">
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-stone-900 truncate">${item.loja}</p>
+              <p class="text-xs text-stone-500 truncate mt-0.5">${item.tipo} · ${formatShortDate(item.data)} · ${item.extraLabel}</p>
+            </div>
+            <div class="text-right shrink-0 space-y-1">
+              <p class="font-extrabold text-sm text-stone-900">${formatBRL(item.valor)}</p>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge.cls}">${badge.label}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    render();
+    function renderTotalsAndExpenses() {
+      const sumAtiv = appState.activities.reduce((s, a) => s + a.valor, 0);
+      const sumAlim = appState.activities.reduce((s, a) => s + a.alim, 0);
+      const sumHE = appState.activities.reduce((s, a) => s + a.he, 0);
+      const sumDesp = appState.expenses.reduce((s, e) => s + e.valor, 0);
+      const total = sumAtiv + sumAlim + sumHE + sumDesp;
+
+      const confirmadas = appState.activities.filter(a => a.status === 'confirmadas').length;
+      const totalCount = appState.activities.length || 1;
+      const pct = Math.round((confirmadas / totalCount) * 100);
+
+      document.getElementById('total-previsto').textContent = formatBRL(total);
+      document.getElementById('resumo-composicao').textContent =
+        `${formatBRL(sumAtiv)} ativ. + ${formatBRL(sumAlim)} alim. + ${formatBRL(sumHE)} HE + ${formatBRL(sumDesp)} desp.`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-label').textContent = `${confirmadas} de ${appState.activities.length} atividades confirmadas`;
+
+      document.getElementById('pay-atividades').textContent = formatBRL(sumAtiv);
+      document.getElementById('pay-alim').textContent = formatBRL(sumAlim);
+      document.getElementById('pay-he').textContent = formatBRL(sumHE);
+      document.getElementById('pay-desp').textContent = formatBRL(sumDesp);
+      document.getElementById('pay-total').textContent = formatBRL(total);
+
+      const expList = document.getElementById('expenses-list');
+      expList.innerHTML = appState.expenses.map(exp => `
+        <div class="bg-white rounded-2xl p-3 border border-stone-200/80 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-stone-900 truncate">${exp.tipo}</p>
+            <p class="text-[11px] text-stone-500 truncate">${exp.loja}</p>
+          </div>
+          <span class="text-xs font-extrabold text-stone-900 shrink-0">${formatBRL(exp.valor)}</span>
+        </div>
+      `).join('');
+    }
+
+    function resetInitialData() {
+      appState = JSON.parse(JSON.stringify(INITIAL_DATA));
+      saveState();
+      renderAll();
+      showToast('Dados iniciais restaurados!');
+    }
+
+    function renderAll() {
+      renderActivities();
+      renderTotalsAndExpenses();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
